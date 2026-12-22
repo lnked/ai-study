@@ -30,11 +30,20 @@ const exercise = z
   })
 
 const named = z.object({ id, title: text })
+const comparison = z.object({
+  weak: text,
+  gap: text,
+  risk: text,
+  add: text,
+  strong: text,
+  why: text,
+})
 const lesson = named.extend({
   moduleId: id,
   goal: text,
   requires: z.array(id).optional(),
   steps: z.array(z.object({ title: text, text })).min(1),
+  comparisons: z.array(comparison).length(2),
   tasks: z.array(exercise).length(3),
 })
 const schema = z.object({

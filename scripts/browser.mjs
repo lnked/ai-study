@@ -64,6 +64,19 @@ try {
     await click("start");
     for (const lesson of course.lessons) {
       await page.getByRole("heading", { name: lesson.title, exact: true, level: 1 }).waitFor();
+      const comparison = page.locator(".comparison-pair");
+      for (const [i, button] of ["compare-site", "compare-app"].entries()) {
+        await by(button).press("Enter");
+        assert.equal(await by(button).getAttribute("aria-pressed"), "true");
+        for (const text of Object.values(lesson.comparisons[i])) {
+          await comparison.getByText(text, { exact: true }).waitFor();
+        }
+        await fits();
+        if (process.env.SCREEN_DIR && lesson.id === "lesson-01")
+          await page.locator(".comparison").screenshot({
+            path: join(process.env.SCREEN_DIR, width + "-" + button + ".png"),
+          });
+      }
       await click("step-next");
       await click("step-back");
       for (const step of lesson.steps.slice(1)) {
@@ -109,6 +122,15 @@ try {
           await click("check");
           await page.locator(".error").waitFor();
           await marks.last().check();
+          if (t.id === "task-08-2") {
+            await click("compare-toggle");
+            await click("compare-app");
+            await fits();
+            await click("compare-toggle");
+            assert.equal(await answer.inputValue(), t.example);
+            assert.equal(await page.locator("input:checked").count(), total);
+            assert.equal(await by("example-3").getAttribute("aria-pressed"), "true");
+          }
         }
         await click("check");
         await by("next").waitFor();

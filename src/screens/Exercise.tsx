@@ -1,7 +1,8 @@
 import { useState } from "react"
-import { ArrowLeft, ArrowRight, Lightbulb } from "lucide-react"
+import { ArrowLeft, ArrowRight, Columns2, Lightbulb } from "lucide-react"
 import type { Course, Task } from "../../scripts/schema"
 import { assess, change, type Action, type Attempt, type Attempts } from "../learning/rules"
+import { PromptComparison } from "./PromptComparison"
 import { names, type Row } from "./Dashboard"
 
 type Props = {
@@ -15,6 +16,7 @@ type Props = {
 
 export function Exercise({ task, row, course, attempts, update, next }: Props) {
   const [hints, show] = useState(0)
+  const [comparing, setComparing] = useState(false)
   const { attempt, unchanged, slot, primary, stale, missing, alternative, assignment, passed } = assess(
     task,
     attempts,
@@ -39,9 +41,22 @@ export function Exercise({ task, row, course, attempts, update, next }: Props) {
           : "Проверьте ещё один пункт — " + missing[0]?.text
   return (
     <section className="exercise">
-      <a href={row.href} className="back">
-        <ArrowLeft /> К разбору · {row.lesson.title}
-      </a>
+      <div className="exercise-links">
+        <a href={row.href} className="back">
+          <ArrowLeft /> К разбору · {row.lesson.title}
+        </a>
+        {row.lesson.comparisons && (
+          <button
+            className="light"
+            data-testid="compare-toggle"
+            aria-expanded={comparing}
+            onClick={() => setComparing(!comparing)}
+          >
+            <Columns2 aria-hidden="true" /> {comparing ? "Скрыть сравнение" : "Сравнить промпты"}
+          </button>
+        )}
+      </div>
+      {comparing && <PromptComparison lesson={row.lesson} />}
       <div className="eyebrow">
         Урок {row.number} <i /> Задание {row.lesson.tasks.indexOf(task) + 1} из 3
       </div>

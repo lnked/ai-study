@@ -506,3 +506,85 @@ textarea {
     font-size: 1rem;
   }
 }
+
+.comparison {
+  margin-bottom: 28px;
+}
+.comparison-head,
+.comparison-head [role="group"],
+.comparison-pair h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.comparison-head {
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.comparison-head button {
+  padding: 10px 15px;
+  gap: 7px;
+}
+.comparison-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.comparison-pair > div {
+  border-radius: 16px;
+  background: #fcf0e3;
+  padding: 20px;
+}
+.comparison-pair > div + div {
+  background: var(--soft);
+}
+.comparison-pair h3 {
+  color: #8a4717;
+  font-size: 1rem;
+}
+.comparison-pair > div + div h3 {
+  color: var(--green);
+}
+.comparison-pair p {
+  color: inherit;
+  font-weight: 650;
+  margin-top: 12px;
+}
+.comparison-pair dl {
+  border-top: 1px solid #16281724;
+  margin: 16px 0 0;
+  font-size: 0.93rem;
+}
+.comparison-pair dt {
+  margin-top: 12px;
+  font-weight: 800;
+}
+.comparison-pair dd {
+  margin: 2px 0 0;
+  color: var(--muted);
+  white-space: pre-wrap;
+}
+@media (max-width: 680px) {
+  .comparison-pair {
+    grid-template-columns: 1fr;
+  }
+  .comparison-pair > div {
+    padding: 16px;
+  }
+  .comparison-head button {
+    padding-inline: 11px;
+  }
+}
+.exercise-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.exercise-links .back {
+  margin-bottom: 0;
+}

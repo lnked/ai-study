@@ -23,6 +23,14 @@ function lesson(n: number): Lesson {
     moduleId: "first",
     goal: "Проверить",
     steps: [{ title: "Шаг", text: "Текст" }],
+    comparisons: ["сайт", "приложение"].map((product) => ({
+      weak: "Сделай " + product,
+      gap: "Не указана цель",
+      risk: "ИИ сам выберет содержание",
+      add: "Назовите действие посетителя",
+      strong: "Сделай " + product + " для сравнения цен",
+      why: "Можно проверить, видны ли цены",
+    })),
     tasks: [
       { ...common, id: id + "-1", kind: "choice", options: ["Да", "Нет"], correct: 0 },
       { ...common, id: id + "-2", kind: "rewrite", starter: "Просьба" },
@@ -62,6 +70,10 @@ describe("Материалы", () => {
         c.lessons[1].requires = ["lesson-01"]
       },
     ],
+    ["нет второго сравнения", (c) => c.lessons[0].comparisons.pop()],
+    ["лишнее сравнение", (c) => c.lessons[0].comparisons.push(c.lessons[0].comparisons[0])],
+    ["пропущено объяснение", (c) => (c.lessons[0].comparisons[1].why = "  ")],
+    ["нет слабого запроса", (c) => (c.lessons[0].comparisons[0].weak = "")],
     ["пустой список", (c) => (c.lessons[0].tasks[2].criteria = [])],
     ["пустой текст", (c) => (c.lessons[0].tasks[2].criteria[0].text = "  ")],
     ["посторонний lessonId", (c) => Object.assign(c.lessons[0].tasks[0], { lessonId: "missing" })],

@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { ArrowLeft, ArrowRight, ExternalLink, RotateCcw } from "lucide-react"
 import type { Course } from "../../scripts/schema"
+import { PromptComparison } from "./PromptComparison"
 import { TaskLinks, type Row } from "./Dashboard"
 
 export function Reader({ course, row }: { course: Course; row: Row }) {
@@ -47,6 +48,7 @@ export function Reader({ course, row }: { course: Course; row: Row }) {
           )}
         </div>
       </div>
+      <PromptComparison lesson={lesson} />
       <h2>Практика</h2>
       <TaskLinks row={row} />
       {lesson.id === "lesson-06" && <Tools course={course} />}
