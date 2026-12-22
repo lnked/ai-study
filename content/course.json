@@ -1077,7 +1077,7 @@
         },
         {
           "title": "2. Оформление",
-          "text": "Проверьте цифры. Затем попросите разрешить перенос длинных строк. Вручную добавьте в начало файла <style>body{max-width:48rem;margin:1rem;font:18px system-ui;overflow-wrap:anywhere}</style>. Сохраните файл."
+          "text": "Проверьте цифры. Затем попросите разрешить перенос длинных строк. Если работаете вручную, оставьте <!doctype html> первой строкой. После обоих тегов <meta> перед заголовком <h1> вставьте <style>body{max-width:48rem;margin:1rem;font:18px system-ui;overflow-wrap:anywhere}</style>. Сохраните файл."
         },
         {
           "title": "3. Поведение",
