@@ -1,0 +1,29 @@
+details.coach {
+  background: var(--sky);
+  border: 1px solid #cedff5;
+  border-radius: 12px;
+  padding: 3px 16px;
+  margin: 16px 0;
+}
+.coach[open] { padding-bottom: 14px; }
+.coach-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.coach-options button.light { padding: 10px 14px; font-size: .94rem; }
+.coach-draft { display: block; margin: 16px 0; font-weight: 650; }
+.coach-draft textarea { display: block; margin: 6px 0 0; font-weight: 400; }
+.coach .coach-note, .coach-training .coach-note { font-size: .9rem; color: var(--muted); margin: 14px 0; }
+.coach-check { margin-top: 14px; }
+.coach-check label { display: flex; gap: 10px; padding: 6px 0; align-items: baseline; }
+.coach-check input { accent-color: var(--blue); }
+.coach-reply { background: white; border-radius: 8px; padding: 16px; white-space: pre-wrap; }
+.coach-result { margin-top: 22px; }
+.coach-result .coach-reply { background: var(--sky); }
+.coach-score { display: flex; align-items: center; gap: 12px; padding: 6px 0; font-size: .93rem; }
+.coach-score > span { width: 10em; }
+.coach-score progress { flex: 1; min-width: 0; accent-color: var(--blue); }
+.coach-score strong { text-align: right; min-width: 7em; white-space: nowrap; }
+.coach-score strong span { color: var(--muted); font-weight: 400; }
+@media (max-width: 520px) {
+  .coach-score { flex-wrap: wrap; gap: 0; }
+  .coach-score progress { order: 1; flex: 1 0 100%; }
+  .coach-score > span { width: auto; margin-right: auto; }
+}

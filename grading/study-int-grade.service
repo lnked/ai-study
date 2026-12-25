@@ -1,0 +1,19 @@
+[Unit]
+Description=Study Int course grader
+After=network-online.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=study-int-grade
+LoadCredential=groq.key:/etc/study-int/groq.key
+Environment=GROQ_KEY_FILE=%d/groq.key STUDY_PRODUCTION=1
+ExecStart=/usr/bin/python3 -B /opt/study-int-grade/current/grading/grader.py
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+Restart=on-failure
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

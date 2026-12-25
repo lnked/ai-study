@@ -1,0 +1,131 @@
+.tips {
+  padding-top: 8px;
+  line-height: 1.7;
+}
+.tips nav {
+  flex-wrap: wrap;
+  margin: 22px 0;
+  gap: 8px;
+}
+.tips nav a {
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: var(--sky);
+  color: var(--link);
+  font-weight: 600;
+  font-size: .92rem;
+}
+.tips nav a:hover {
+  background: #dceaff;
+}
+.tips .checked {
+  color: var(--muted);
+  font-size: .9rem;
+}
+.tips section {
+  scroll-margin-top: 14px;
+  margin: 26px 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: clamp(16px, 3vw, 34px);
+  box-shadow: 0 4px 14px #23160507;
+}
+.api-options {
+  --tint: var(--sand);
+  --dot: var(--dot-gold);
+}
+.tips h2::before {
+  display: inline-block;
+  content: "";
+  background: var(--dot);
+  height: 10px;
+  width: 10px;
+  margin: 0 10px 2px 0;
+  border-radius: 50%;
+}
+.tips h3 {
+  margin-top: 22px;
+  font-size: 1.07rem;
+}
+.tips section p {
+  margin: 14px 0;
+}
+.tips section a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tips details {
+  margin: 20px 0 8px;
+  border: 0;
+}
+.tips summary {
+  padding: 12px 16px;
+  background: var(--tint);
+  border-radius: 8px;
+}
+.tips summary::after {
+  content: "+";
+  margin-left: auto;
+}
+.tips details[open] summary::after {
+  content: "−";
+}
+.tips dl {
+  display: grid;
+  grid-template-columns: minmax(160px, 24%) 1fr;
+}
+.tips :is(dt, dd) {
+  margin: 0;
+  padding: 14px 12px 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.tips dt {
+  font-weight: 650;
+}
+.tips :is(blockquote, pre) {
+  margin: 18px 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--tint);
+  color: var(--ink);
+  padding: 18px 20px;
+  white-space: pre-wrap;
+}
+.tips pre {
+  background: #202533;
+  color: white;
+}
+.snippet {
+  position: relative;
+}
+.tips .snippet > :first-child {
+  padding-right: 60px;
+}
+.snippet button.light {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+.tips [role="status"]:not(:empty) {
+  position: fixed;
+  z-index: 4;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 8px;
+  width: max-content;
+  max-width: 90%;
+}
+@media (max-width: 680px) {
+  .tips dl { display: block; }
+  .tips dt { border: 0; padding-bottom: 0; }
+  .tips dd { padding: 4px 0 14px; }
+  .tips nav a { font-size: .86rem; padding: 8px; }
+}
