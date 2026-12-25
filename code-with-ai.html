@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="./favicon.ico?v=ai" sizes="16x16 32x32 48x48 64x64" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=ai" sizes="any" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=ai" sizes="180x180" />
+    <link rel="stylesheet" href="./src/seo.css" />
+    <title>Как писать код с ИИ — AI-разработка с нуля</title>
+    <meta name="description" content="Разберите функцию на JavaScript, поручите ИИ точечную правку и проверьте расчёт доставки на трёх суммах. Пример для начинающих." />
+  </head>
+  <body>
+    <div id="article-header"><noscript><a class="button light" href="./">← AI-разработка с нуля</a></noscript></div>
+    <script type="module" src="./src/article.tsx"></script>
+    <main class="column">
+      <div class="eyebrow">Пошаговая инструкция</div>
+      <h1>Как писать код с ИИ</h1>
+      <p>В учебном интернет-магазине «Сосна» курьерская доставка стоит 250 ₽. Покупателям обещали бесплатную доставку при сумме товаров от 2 000 ₽. Разберём, как вместе с ИИ изменить одну функцию и проверить границу.</p>
+      <section class="panel workbook">
+        <h2>1. Передайте исходный код и единицы измерения</h2>
+        <p>Скопируйте в чат запрос вместе с функцией. Денежные суммы в программе выражены в копейках. Если забыть об этом, порог бесплатной доставки может оказаться равным 20 ₽.</p>
+        <blockquote>Ниже учебная функция на JavaScript. Она получает сумму товаров после скидок в целых копейках, без доставки. Сначала объясни текущий результат. Затем измени только тело функции. Доставка стоит 25 000 копеек при сумме меньше 200 000 копеек, начиная с 200 000 она бесплатна. Покажи ожидаемые результаты для 199 999, 200 000 и 200 001 копейки. Укажи отдельно, запускал ли ты код.
+
+<code>function courierFee(subtotalKop) {
+  return 25_000
+}</code></blockquote>
+      </section>
+      <section class="panel workbook">
+        <h2>2. Проверьте один знак в условии</h2>
+        <p>Изначально функция всегда возвращает 25 000. В исправленном варианте при точном равенстве порогу уже должна применяться бесплатная доставка. Оператор &gt; пропустил бы этот случай.</p>
+        <blockquote><code>function courierFee(subtotalKop) {
+  if (subtotalKop &gt;= 200_000) return 0
+  return 25_000
+}</code></blockquote>
+      </section>
+      <section class="panel workbook">
+        <h2>3. Запустите проверку отдельно от магазина</h2>
+        <p>Если у вас установлен Node.js, сохраните исправленную функцию в новом учебном файле delivery.js. Добавьте в конец три строки и выполните <code>node delivery.js</code> в той же папке.</p>
+        <blockquote><code>console.log(courierFee(199_999))
+console.log(courierFee(200_000))
+console.log(courierFee(200_001))</code></blockquote>
+        <p>Ожидаемый вывод по строкам — 25000, 0, 0. Сравните его со своим результатом. Если код не запускали, запишите, что проверили только условие на бумаге.</p>
+        <p>Даже при совпадении всех трёх чисел в проекте ещё нужно выяснить, какую сумму передаёт корзина и где она учитывает скидку.</p>
+        <div class="actions">
+          <a class="button" href="./#/project/coding">Разбор кода в большом проекте</a>
+          <a class="button light" href="./#/lesson/lesson-14">Урок 14. Безопасная правка</a>
+        </div>
+      </section>
+      <section class="course-guides">
+        <h2>Другие инструкции</h2>
+        <a href="./site-with-ai.html">Как сделать сайт с ИИ</a>
+        <a href="./ai-prompts.html">Как составить промпт для ИИ</a>
+      </section>
+    </main>
+  </body>
+</html>

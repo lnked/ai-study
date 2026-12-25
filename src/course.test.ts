@@ -1,6 +1,7 @@
-import { describe, it, expect } from "vitest"
+import { afterEach, describe, it, expect, vi } from "vitest"
 import { validate, type Course, type Lesson, type Task } from "../scripts/schema"
 import { assess, change, initial, key, overview, path, type Attempts } from "./learning/rules"
+import { isGrade, requestGrade } from "./learning/grade"
 import { createStore, prefix } from "./storage/store"
 
 function lesson(n: number): Lesson {
@@ -272,5 +273,107 @@ describe("Локальные данные", () => {
     })
     blocked.save("last", "test")
     expect(blocked.warning).toBeTruthy()
+  })
+})
+
+describe("Проверка письменных ответов", () => {
+  const first = lesson(1)
+  const [choice, rewrite, independent] = first.tasks
+  const grade = { score: 80, passed: true, strengths: ["Ясно"], errors: [], hints: [] }
+  const online = () => vi.stubGlobal("location", { protocol: "https:" })
+  afterEach(() => { vi.unstubAllGlobals() })
+
+  it("проверяет порог и структуру результата", () => {
+    expect(isGrade(grade)).toBe(true)
+    const failed = { score: 79, passed: false, strengths: [], errors: ["Ошибка"], hints: ["Исправьте"] }
+    expect(isGrade(failed)).toBe(true)
+    expect(isGrade({ ...failed, errors: [] })).toBe(false)
+    expect(isGrade({ ...failed, hints: [] })).toBe(false)
+    expect(isGrade({ ...failed, score: 100 })).toBe(false)
+    expect(isGrade({ ...grade, strengths: [] })).toBe(false)
+    expect(isGrade(null)).toBe(false)
+    expect(isGrade({})).toBe(false)
+    for (const bad of [
+      { score: 80.5 }, { score: 101 }, { score: 79 }, { passed: false },
+      { errors: ["Ошибка"] }, { hints: [true] }, { strengths: ["  "] }, { errors: null },
+      { hints: Array(6).fill("Подсказка") }, { hints: ["я".repeat(401)] },
+    ]) expect(isGrade({ ...grade, ...bad })).toBe(false)
+  })
+
+  it("сохраняет локальный выбор и черновик, требует оценку для каждого варианта и сбрасывает её при правке", () => {
+    const data: Attempts = {}
+    for (const task of first.tasks) data[key(task)] = pass(task)
+    vi.stubGlobal("location", { protocol: "file:" })
+    expect(overview([first], data, "").count).toBe(1)
+    online()
+    expect(assess(choice, data).passed).toBe(true)
+    expect(assess(rewrite, data).attempt.answer).toBe("Ответ")
+    expect(assess(rewrite, data).passed).toBe(false)
+    expect(assess(independent, data).passed).toBe(false)
+    const version = assess(rewrite, data, first.steps).version
+    const graded = change(pass(rewrite), { type: "grade", grade, version })
+    data[key(rewrite)] = graded
+    data[key(independent)] = change(pass(independent), { type: "reveal" })
+    expect(assess(independent, data).alternative).toBe(true)
+    expect(overview([first], data, "").count).toBe(0)
+    data[key(independent, true)] = change(pass(independent), {
+      type: "grade", grade, version: assess(independent, data, first.steps).version,
+    })
+    expect(overview([first], data, "").count).toBe(1)
+    const updated = { ...first, steps: [{ ...first.steps[0], text: "Новое объяснение" }] }
+    expect(overview([updated], data, "").rows[0].tasks.map((t) => t.passed)).toEqual([true, false, true])
+    const stale = assess(rewrite, data, updated.steps)
+    expect(stale.attempt.answer).toBe("Ответ")
+    expect(stale.grade).toBeUndefined()
+    expect(overview([first], data, "").count).toBe(1)
+    expect(assess({ ...rewrite, revision: 2 }, data, first.steps).grade).toBeUndefined()
+    data[key(rewrite)] = change(graded, { type: "answer", text: "Изменено" })
+    expect(assess(rewrite, data).grade).toBeUndefined()
+    expect(overview([first], data, "").count).toBe(0)
+  })
+
+  it("считает символы и блокирует пустой, исходный и слишком длинный текст", () => {
+    online()
+    for (const text of [" ", rewrite.starter, "а".repeat(3001)])
+      expect(assess(rewrite, { [key(rewrite)]: pass(rewrite, text) }).invalidAnswer).toBeTruthy()
+    expect(assess(rewrite, { [key(rewrite)]: pass(rewrite, "🍎".repeat(3000)) }).invalidAnswer).toBe("")
+  })
+
+  it("при восстановлении отклоняет повреждённую или чужую оценку, сохраняя текст", () => {
+    online()
+    const slot = key(rewrite)
+    const version = assess(rewrite, {}, first.steps).version
+    for (const review of [
+      { answer: "Ответ", grade },
+      { answer: "Прошлый текст", grade, version },
+      { answer: "Ответ", grade: { ...grade, score: 79 }, version },
+      { answer: "Ответ" },
+    ]) {
+      const store = createStore([first], () => ({
+        getItem: (k) => k === prefix + slot
+          ? JSON.stringify({ version: 1, value: { ...pass(rewrite), review } }) : null,
+        setItem: () => {},
+        removeItem: () => {},
+      }))
+      expect(store.attempts[slot].answer).toBe("Ответ")
+      expect(assess(rewrite, store.attempts, first.steps).passed).toBe(false)
+      expect(assess(rewrite, store.attempts, first.steps).grade).toBeUndefined()
+    }
+  })
+
+  it("не засчитывает сбои и неверный формат API", async () => {
+    const fetch = vi.fn()
+    vi.stubGlobal("fetch", fetch)
+    const check = () => requestGrade(independent.id, true, "Ответ", "version", new AbortController().signal)
+    for (const status of [400, 409, 422, 429, 502, 503]) {
+      fetch.mockResolvedValueOnce(Response.json({ error: "Ошибка" }, { status }))
+      await expect(check()).resolves.toBe("Ошибка")
+    }
+    for (const response of [Response.json({ passed: true }), new Response("html"), Response.json(grade, { status: 503 })]) {
+      fetch.mockResolvedValueOnce(response)
+      await expect(check()).rejects.toThrow()
+    }
+    fetch.mockRejectedValueOnce(Error("network"))
+    await expect(check()).rejects.toThrow()
   })
 })

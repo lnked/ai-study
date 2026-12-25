@@ -1,0 +1,370 @@
+.guide-search,
+.guide-pager {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.guide-search,
+.guide select {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--link);
+  padding: 5px 12px;
+}
+.guide-search {
+  margin: 20px 0 24px;
+  min-height: 61px;
+}
+.guide-search:focus-within {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.guide-search input {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  height: 39px;
+  border: none;
+  margin: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: text;
+}
+.guide-search button {
+  padding: 8px 12px;
+  font-size: 0.86rem;
+  gap: 6px;
+}
+.guide-grid {
+  display: grid;
+  grid-template-columns: 27% minmax(0, 1fr);
+  align-items: start;
+  gap: 3%;
+}
+.guide-toc {
+  position: sticky;
+  top: 16px;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 18px 10px 10px;
+  background: var(--soft);
+  border-radius: 14px;
+}
+.guide-toc strong {
+  display: block;
+  margin: 0 12px 14px;
+}
+.guide-toc a {
+  display: flex;
+  gap: 12px;
+  padding: 9px 12px;
+  font-size: 0.93rem;
+  font-weight: 500;
+  color: var(--ink);
+  border-radius: 9px;
+}
+.guide-toc span {
+  color: var(--link);
+  font-variant-numeric: tabular-nums;
+  min-width: 2ch;
+  text-align: right;
+}
+.guide-toc a:hover {
+  background: white;
+}
+.guide-toc a[aria-current] {
+  background: var(--sky);
+  color: var(--link);
+  font-weight: 700;
+}
+.guide select {
+  display: none;
+  width: 100%;
+  font: inherit;
+  font-weight: 700;
+  padding-block: 12px;
+  text-overflow: ellipsis;
+}
+.guide-results > div[role="status"]:not(:empty) {
+  margin-bottom: 18px;
+  font-weight: 650;
+}
+.guide article {
+  padding: clamp(16px, 2vw, 24px);
+  margin-bottom: 20px;
+}
+.toolkit,
+.guide {
+  --section-fill: var(--sky);
+  --section-dot: var(--dot-blue);
+}
+.toolkit > section:nth-of-type(5n + 1),
+.guide article details:nth-of-type(5n + 1) {
+  --section-fill: var(--peach);
+  --section-dot: var(--dot-orange);
+}
+.toolkit > section:nth-of-type(5n + 3),
+.guide article details:nth-of-type(5n + 3) {
+  --section-fill: var(--rose);
+  --section-dot: var(--dot-rose);
+}
+.toolkit > section:nth-of-type(5n + 4),
+.guide article details:nth-of-type(5n + 4) {
+  --section-fill: var(--sand);
+  --section-dot: var(--dot-gold);
+}
+.toolkit > section:nth-of-type(5n),
+.guide article details:nth-of-type(5n) {
+  --section-fill: var(--lilac);
+  --section-dot: var(--dot-purple);
+}
+.guide h2::before,
+.guide summary::before,
+.toolkit h2::before,
+.toolkit legend::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--section-dot);
+  border-radius: 50%;
+  vertical-align: 0.08em;
+}
+.guide h2::before,
+.toolkit h2::before,
+.toolkit legend::before {
+  margin-right: 10px;
+}
+.guide h2 {
+  margin: 14px 0 10px;
+}
+.guide h2 a {
+  text-decoration: underline;
+  color: var(--link);
+  text-underline-offset: 4px;
+}
+.guide article > p,
+.guide-check {
+  margin-bottom: 22px;
+}
+.guide summary {
+  font-size: 1rem;
+  padding: 14px 4px;
+}
+.guide details[open] summary,
+.guide-check strong {
+  color: var(--link);
+}
+.guide details p {
+  line-height: 1.7;
+  color: inherit;
+}
+.guide pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--ink);
+  color: white;
+  padding: 18px;
+  border-radius: 12px;
+}
+.guide-prompt {
+  position: relative;
+  background: var(--section-fill);
+  border-radius: 14px;
+  margin: 18px 0;
+  padding: 18px;
+}
+.guide-prompt > strong {
+  display: block;
+  padding-inline-end: 44px;
+  margin-bottom: 12px;
+  line-height: 24px;
+}
+.guide-prompt .guide-copy {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--link);
+}
+.guide-prompt .guide-copy:hover {
+  background: white;
+}
+.guide-prompt p {
+  user-select: all;
+}
+.guide-copy-notice:not(:empty) {
+  position: fixed;
+  z-index: 1;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: white;
+  font-size: 0.93rem;
+  pointer-events: none;
+}
+.guide-pager {
+  flex-wrap: wrap;
+}
+.guide-pager .light svg {
+  color: inherit;
+}
+.guide-pager .button:not(.light) {
+  margin-left: auto;
+}
+@media (max-width: 800px) {
+  .guide-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .guide-toc {
+    display: none;
+  }
+  .guide select {
+    display: block;
+  }
+}
+@media (max-width: 720px) {
+  .guide-search {
+    padding-inline: 10px;
+    gap: 6px;
+    margin: 18px 0;
+  }
+  .guide-search button {
+    padding-inline: 8px;
+  }
+  .guide-prompt {
+    padding: 14px;
+  }
+}
+
+.toolkit nav,
+.tool-links {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.toolkit nav {
+  display: flex;
+  margin: 20px 0 26px;
+}
+.toolkit nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 10px 16px;
+  color: var(--link);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.toolkit nav a:hover {
+  background: var(--sky);
+}
+.toolkit nav a[aria-current] {
+  background: var(--blue);
+  color: white;
+}
+.toolkit > .workbook {
+  background: var(--section-fill);
+  box-shadow: none;
+  border-color: transparent;
+}
+.toolkit .workbook details {
+  border-color: rgb(25 25 24 / 12%);
+}
+.toolkit .workbook summary:hover {
+  background: rgb(255 255 255 / 55%);
+}
+.toolkit .workbook blockquote {
+  background: white;
+  padding: 16px;
+  border-radius: 10px;
+  border-left: 3px solid var(--section-dot);
+  color: var(--ink);
+}
+.toolkit li::marker {
+  color: var(--section-dot);
+  font-weight: 700;
+}
+.toolkit .workbook .tinted {
+  background: white;
+}
+.toolkit .workbook code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.toolkit .back {
+  margin-bottom: 0;
+}
+.toolkit li + li {
+  margin-top: 8px;
+}
+.toolkit ul,
+.toolkit ol {
+  padding-left: 22px;
+}
+.tool-links,
+.tool-source {
+  display: flex;
+  align-items: center;
+}
+.tool-links {
+  gap: 12px 24px;
+  margin-bottom: 16px;
+}
+.tool-source {
+  width: fit-content;
+  gap: 6px;
+  color: var(--link);
+  font-size: 0.94rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tool-source svg {
+  width: 16px;
+}
+.toolkit legend {
+  font-size: 1.05rem;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+@media (max-width: 720px) {
+  .toolkit nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .toolkit nav a {
+    font-size: 0.86rem;
+    padding: 8px 6px;
+    text-align: center;
+  }
+}
+.toolkit .guide-search[role="search"] input::-webkit-search-cancel-button {
+  display: none;
+}
+.toolkit .tinted h3 {
+  font-size: 1rem;
+}
+.toolkit .tinted details {
+  margin-top: 16px;
+}

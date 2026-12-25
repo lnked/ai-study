@@ -1,7 +1,8 @@
-import { useState } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 import { ArrowLeft, ArrowRight, Columns2, Lightbulb } from "lucide-react"
 import type { Course, Task } from "../../scripts/schema"
 import { assess, change, type Action, type Attempt, type Attempts } from "../learning/rules"
+import { maxAnswerLength, requestGrade, type Grade } from "../learning/grade"
 import { PromptComparison } from "./PromptComparison"
 import { names, type Row } from "./Dashboard"
 
@@ -17,28 +18,54 @@ type Props = {
 export function Exercise({ task, row, course, attempts, update, next }: Props) {
   const [hints, show] = useState(0)
   const [comparing, setComparing] = useState(false)
-  const { attempt, unchanged, slot, primary, stale, missing, alternative, assignment, passed } = assess(
-    task,
-    attempts,
-  )
+  const { attempt, ai, grade, version, invalidAnswer, slot, primary, stale, missing, alternative, assignment, passed } =
+    assess(task, attempts, row.lesson.steps)
+  const request = useRef<AbortController | null>(null)
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState("")
+  useLayoutEffect(() => () => request.current?.abort(), [])
   const send = (action: Action) => update(slot, change(attempt, action))
   const comparison = row.lesson.id === "lesson-08" && task.kind === "rewrite"
   const sample = course.examples[attempt.sample]
   const free = task.kind !== "choice"
   const independent = task.kind === "independent"
   const feedback = passed
-    ? free
-      ? "Самопроверка пройдена"
-      : "Верно!"
-    : !free
-      ? attempt.answer
-        ? "Попробуйте ещё раз."
-        : "Выберите ответ."
-      : !attempt.answer.trim()
-        ? "Напишите ответ."
-        : unchanged
-          ? "Измените исходный запрос перед проверкой."
-          : "Проверьте ещё один пункт — " + missing[0]?.text
+    ? free ? "Самопроверка пройдена" : "Верно!"
+    : free
+      ? invalidAnswer || "Проверьте ещё один пункт — " + missing[0]?.text
+      : attempt.answer ? "Попробуйте ещё раз." : "Выберите ответ."
+
+  function edit(text: string) {
+    request.current?.abort()
+    request.current = null
+    setPending(false)
+    setError("")
+    send({ type: "answer", text })
+  }
+
+  async function check() {
+    if (!ai) return send({ type: "check" })
+    if (request.current) return
+    if (invalidAnswer) return setError(invalidAnswer)
+    const controller = new AbortController()
+    request.current = controller
+    setPending(true)
+    setError("")
+    try {
+      const result = await requestGrade(task.id, alternative, attempt.answer, version, controller.signal)
+      if (controller.signal.aborted) return
+      if (typeof result === "string") setError(result)
+      else send({ type: "grade", version, grade: result })
+    } catch {
+      if (!controller.signal.aborted) setError("Не удалось получить оценку. Попробуйте ещё раз.")
+    } finally {
+      if (!controller.signal.aborted) {
+        request.current = null
+        setPending(false)
+      }
+    }
+  }
+
   return (
     <section className="exercise">
       <div className="exercise-links">
@@ -90,6 +117,7 @@ export function Exercise({ task, row, course, attempts, update, next }: Props) {
                     key={i}
                     className="light"
                     data-testid={"example-" + (i + 1)}
+                    disabled={pending}
                     aria-pressed={i === attempt.sample}
                     onClick={() => send({ type: "sample", index: i })}
                   >
@@ -136,7 +164,15 @@ export function Exercise({ task, row, course, attempts, update, next }: Props) {
                   {independent && (
                     <p>После просмотра решения для зачёта потребуется выполнить другое задание.</p>
                   )}
-                  <button className="light" data-testid="solution" onClick={() => send({ type: "reveal" })}>
+                  <button
+                    className="light"
+                    data-testid="solution"
+                    disabled={pending}
+                    onClick={() => {
+                      setError("")
+                      send({ type: "reveal" })
+                    }}
+                  >
                     Посмотреть решение
                   </button>
                 </>
@@ -167,8 +203,9 @@ export function Exercise({ task, row, course, attempts, update, next }: Props) {
               <label htmlFor="answer">Ваш ответ</label>
             </h2>
             <p className="notice" id="privacy">
-              Используйте учебные данные без личных данных и ключей. Ответ виден другим пользователям этого
-              браузера.
+              Используйте только учебный текст без персональных данных и ключей. Ответ виден другим
+              пользователям этого браузера.
+              {ai && ` По кнопке «Проверить с ИИ» ответ отправится в Groq. Лимит — ${maxAnswerLength} символов.`}
             </p>
             <textarea
               id="answer"
@@ -178,26 +215,36 @@ export function Exercise({ task, row, course, attempts, update, next }: Props) {
               value={attempt.answer}
               spellCheck={false}
               placeholder="Напишите свой вариант…"
-              onChange={(e) => send({ type: "answer", text: e.target.value })}
+              onChange={(e) => edit(e.target.value)}
             />
-            <fieldset>
-              <legend>Самопроверка</legend>
-              <p>Смысл ответа автоматически не проверяется. Отметьте всё, что выполнили.</p>
-              {assignment.criteria.map((c) => (
-                <label key={c.id}>
-                  <input
-                    type="checkbox"
-                    checked={attempt.marks.includes(c.id)}
-                    onChange={() => send({ type: "toggle", id: c.id })}
-                  />
-                  {c.text}
-                </label>
-              ))}
-            </fieldset>
+            {ai ? (
+              <>
+                <h3>Критерии проверки</h3>
+                <ul>{assignment.criteria.map((c) => <li key={c.id}>{c.text}</li>)}</ul>
+                <p>Для зачёта нужно набрать не меньше 80 баллов из 100 и исправить все ошибки.</p>
+              </>
+            ) : (
+              <fieldset>
+                <legend>Самопроверка</legend>
+                <p>Смысл ответа автоматически не проверяется. Отметьте всё, что выполнили.</p>
+                {assignment.criteria.map((c) => (
+                  <label key={c.id}>
+                    <input
+                      type="checkbox"
+                      checked={attempt.marks.includes(c.id)}
+                      onChange={() => send({ type: "toggle", id: c.id })}
+                    />
+                    {c.text}
+                  </label>
+                ))}
+              </fieldset>
+            )}
           </>
         )}
         <div aria-live="polite">
-          {attempt.checked && (
+          {error && <p className="error">{error}</p>}
+          {ai && grade && !error && !pending && <GradeResult grade={grade} />}
+          {!ai && attempt.checked && (
             <p className={passed ? "success" : "error"}>
               {feedback} {!free && attempt.answer && task.example}
             </p>
@@ -208,11 +255,32 @@ export function Exercise({ task, row, course, attempts, update, next }: Props) {
             {next === "#/progress" ? "Мой прогресс" : "Дальше"} <ArrowRight />
           </a>
         ) : (
-          <button data-testid="check" onClick={() => send({ type: "check" })}>
-            Проверить
+          <button data-testid="check" onClick={check} disabled={pending}>
+            {pending ? "ИИ проверяет…" : ai ? "Проверить с ИИ" : "Проверить"}
           </button>
         )}
       </div>
     </section>
+  )
+}
+
+function GradeResult({ grade }: { grade: Grade }) {
+  const sections = [
+    ["Что получилось", grade.strengths],
+    ["Ошибки", grade.errors],
+    ["Подсказки", grade.hints],
+  ] as const
+  return (
+    <div data-testid="grade">
+      <p className={grade.passed ? "success" : "error"}>
+        {grade.passed ? "Зачтено" : "Пока не зачтено"} · {grade.score} из 100
+      </p>
+      {sections.map(([title, items]) => items.length > 0 && (
+        <div key={title}>
+          <h3>{title}</h3>
+          <ul>{items.map((item, i) => <li key={i}>{item}</li>)}</ul>
+        </div>
+      ))}
+    </div>
   )
 }

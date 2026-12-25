@@ -1,0 +1,160 @@
+.study-links,
+.study-search,
+.booking ol {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 14px 0 22px;
+}
+.study-links a,
+.booking li {
+  padding: 9px 13px;
+  border-radius: 8px;
+  background: var(--sky);
+  color: var(--link);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.study-links a:hover,
+.booking li[aria-current] {
+  color: white;
+  background: var(--link);
+}
+.study-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.study-grid a.workbook {
+  margin: 0;
+  border-top: 4px solid var(--dot-blue);
+}
+.study-grid a:nth-child(3n + 2) {
+  border-color: var(--dot-rose);
+}
+.study-grid a:nth-child(3n) {
+  border-color: var(--dot-orange);
+}
+.study-grid a:hover {
+  background: var(--sky);
+}
+.study-grid h2 {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.study-part {
+  margin: 26px 0;
+  line-height: 1.8;
+}
+.study-part h2 {
+  margin-bottom: 12px;
+}
+.study-sample {
+  position: relative;
+  background: var(--lilac);
+  padding: 16px 60px 16px 16px;
+  margin: 16px 0;
+  border-radius: 10px;
+}
+.study-sample pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+  line-height: 1.6;
+}
+.study-sample button.light {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  padding: 8px;
+  width: 40px;
+  height: 40px;
+}
+.study-sample span {
+  color: var(--link);
+  font-size: 0.88rem;
+}
+.study-search :is(input, select) {
+  padding: 12px;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  height: auto;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid #aaa;
+  border-radius: 8px;
+  background: white;
+}
+.study-search input {
+  flex: 1 1 270px;
+}
+.study-entry summary {
+  justify-content: space-between;
+  gap: 10px;
+}
+.study-entry summary::after,
+.study details.panel summary::after {
+  content: "+";
+  color: var(--link);
+}
+.study-entry[open] summary::after,
+.study details.panel[open] summary::after {
+  content: "−";
+}
+.study-entry summary span {
+  margin-left: auto;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.88rem;
+}
+.study-entry p {
+  margin: 6px 0 16px;
+}
+.study-entry + .button {
+  margin-top: 22px;
+}
+.booking ol {
+  list-style: none;
+  padding: 0;
+}
+.booking li {
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+.booking label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .booking li {
+    transition: none;
+  }
+}
+main button.word,
+main button.word:hover {
+  display: inline;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  min-height: 0;
+  border: none;
+  border-bottom: 1px dashed;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.definition {
+  background: var(--sand);
+  color: var(--ink);
+  padding: 2px 4px;
+}
+.definition a {
+  color: var(--link);
+  text-decoration: underline;
+}

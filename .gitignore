@@ -2,3 +2,7 @@ node_modules/
 dist/
 .DS_Store
 *.tsbuildinfo
+.env*
+*.key
+__pycache__/
+*.sqlite*

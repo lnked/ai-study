@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="./favicon.ico?v=ai" sizes="16x16 32x32 48x48 64x64" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=ai" sizes="any" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=ai" sizes="180x180" />
+    <link rel="stylesheet" href="./src/seo.css" />
+    <title>Как сделать сайт с ИИ — AI-разработка с нуля</title>
+    <meta name="description" content="Пошагово создайте сайт веломастерской в одном HTML-файле. Готовый промпт, рабочий пример кода и проверка сайта на телефоне без публикации." />
+  </head>
+  <body>
+    <div id="article-header"><noscript><a class="button light" href="./">← AI-разработка с нуля</a></noscript></div>
+    <script type="module" src="./src/article.tsx"></script>
+    <main class="column">
+      <div class="eyebrow">Пошаговая инструкция</div>
+      <h1>Как сделать сайт с ИИ</h1>
+      <p>Начните с одной задачи. У велосипедиста спустило колесо. Ему нужно узнать цену замены камеры и найти мастерскую. Для этого хватит одной страницы, которую можно открыть на компьютере без сервера.</p>
+      <section class="panel workbook">
+        <h2>1. Дайте ИИ точные данные</h2>
+        <p>Создайте пустую папку bike-demo. Для обычного чата подойдёт следующий запрос. Все названия, цены и адрес в нём учебные.</p>
+        <blockquote>Верни полный код одного index.html в UTF-8 для мастерской «Спица». На странице покажи замену камеры за 500 ₽ и настройку тормозов от 700 ₽. Ссылка «Как нас найти» ведёт к разделу contacts с адресом «Учебная площадь, 1» и графиком «Будни 10–18». Добавь настройку ширины для телефона. Без форм, скриптов и внешних ресурсов.</blockquote>
+        <p>Скопируйте HTML без строк с тройными обратными кавычками. В текстовом редакторе сохраните его как bike-demo/index.html в кодировке UTF-8. Проверьте, что редактор не добавил расширение .txt.</p>
+      </section>
+      <section class="panel workbook">
+        <h2>2. Сверьте ответ с рабочим примером</h2>
+        <p>Если у вас нет доступа к чату, скопируйте этот вариант. Значение href у ссылки должно совпадать с id раздела после знака #.</p>
+        <blockquote><code>&lt;!doctype html&gt;
+&lt;html lang="ru"&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;Веломастерская Спица&lt;/title&gt;
+&lt;h1&gt;Спица&lt;/h1&gt;
+&lt;a href="#contacts"&gt;Как нас найти&lt;/a&gt;
+&lt;p&gt;Замена камеры — 500 ₽&lt;/p&gt;
+&lt;p&gt;Настройка тормозов от 700 ₽&lt;/p&gt;
+&lt;h2 id="contacts"&gt;Контакты&lt;/h2&gt;
+&lt;p&gt;Учебная площадь, 1. Будни 10–18&lt;/p&gt;
+&lt;/html&gt;</code></blockquote>
+      </section>
+      <section class="panel workbook">
+        <h2>3. Откройте файл в браузере</h2>
+        <p>Сверьте обе цены, включая слово «от». Нажмите «Как нас найти». В конце адреса должно появиться #contacts. Короткая страница может целиком помещаться на экране, поэтому прокрутка не обязательна.</p>
+        <p>В режиме мобильного устройства в браузере задайте ширину 360 пикселей. Убедитесь, что обе цены читаются без прокрутки вбок. Повторите при 1280 пикселях. Файл остаётся на вашем компьютере.</p>
+        <div class="actions">
+          <a class="button" href="./#/lesson/lesson-06">Урок 6. Первый запуск</a>
+          <a class="button light" href="./#/lesson/lesson-12">Урок 12. Мобильный экран</a>
+        </div>
+      </section>
+      <section class="course-guides">
+        <h2>Другие инструкции</h2>
+        <a href="./code-with-ai.html">Как писать код с ИИ</a>
+        <a href="./ai-prompts.html">Как составить промпт для ИИ</a>
+      </section>
+    </main>
+  </body>
+</html>

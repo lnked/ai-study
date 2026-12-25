@@ -1,23 +1,24 @@
 import { useEffect, useState } from "react"
 import { createRoot } from "react-dom/client"
-import { Asterisk, ArrowLeft, CircleAlert } from "lucide-react"
+import { Header } from "./Header"
+import { ArrowLeft, CircleAlert } from "lucide-react"
 import raw from "../content/course.json"
 import type { Course } from "../scripts/schema"
 import { overview, type Attempt } from "./learning/rules"
 import { createStore } from "./storage/store"
 import { Dashboard, Progress } from "./screens/Dashboard"
 import { Reader, Practice } from "./screens/Reader"
+import { Toolkit } from "./screens/Toolkit"
+import { ProjectGuide } from "./screens/ProjectGuide"
+import { Start } from "./screens/Start"
+import { Trainer } from "./screens/Coach"
 import { Exercise } from "./screens/Exercise"
-import "@fontsource-variable/manrope"
+import "@fontsource-variable/inter"
 import "./style.css"
+import "./guide.css"
 
 const course = raw as Course
 const store = createStore(course.lessons)
-const links = [
-  ["#/", "Карта курса"],
-  ["#/progress", "Мой прогресс"],
-  ["#/tools", "Практикум"],
-]
 
 function App() {
   const [route, navigate] = useState(location.hash || "#/")
@@ -26,6 +27,9 @@ function App() {
   const [warning, warn] = useState(store.warning)
   const info = overview(course.lessons, attempts, last)
   const row = info.rows.find((r) => r.href === route || r.tasks.some((t) => t.href === route))
+  const project = route === "#/project" || route.startsWith("#/project/")
+  const toolkit = route === "#/toolkit" || route.startsWith("#/toolkit/")
+  const active = row ? "#/" : project ? "#/project" : toolkit ? "#/toolkit" : route
   const task = row?.tasks.find((t) => t.href === route)?.task
 
   useEffect(() => {
@@ -61,31 +65,28 @@ function App() {
 
   return (
     <>
-      <header>
-        <a className="logo" href="#/" aria-label="На карту курса">
-          <Asterisk size={40} strokeWidth={4} />
-        </a>
-        <nav aria-label="Курс">
-          {links.map(([href, label]) => (
-            <a key={href} href={href} aria-current={(row ? "#/" : route) === href ? "page" : undefined}>
-              {label}
-            </a>
-          ))}
-        </nav>
-      </header>
+      <Header key={"header:" + route} active={active} />
       {warning && (
         <aside className="warning" role="alert" data-testid="warning">
           <CircleAlert />
           {warning}
         </aside>
       )}
-      <main key={route} tabIndex={-1}>
+      <main key={route} tabIndex={-1} data-module={row?.lesson.moduleId}>
         {route === "#/" ? (
           <Dashboard info={info} course={course} />
+        ) : route === "#/trainer" ? (
+          <Trainer />
+        ) : /^#\/(start(\/[a-z]+)?|glossary|library|projects)$/.test(route) ? (
+          <Start route={route} />
         ) : route === "#/progress" ? (
           <Progress info={info} reset={reset} />
         ) : route === "#/tools" ? (
           <Practice course={course} />
+        ) : toolkit ? (
+          <Toolkit route={route} />
+        ) : project ? (
+          <ProjectGuide route={route} />
         ) : row && task ? (
           <Exercise
             course={course}

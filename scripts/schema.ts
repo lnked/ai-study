@@ -104,7 +104,7 @@ export function validate(value: unknown, pilot = false) {
       const key = "lesson-" + String(i).padStart(2, "0")
       if (!index.has(key)) throw Error("Нет урока " + key)
     }
-    for (const name of ["Claude Code", "Gemini", "Qwen Code", "DeepSeek"]) {
+    for (const name of ["Codex", "Claude Code", "Gemini", "Qwen Code", "DeepSeek"]) {
       if (!tools.some((tool) => tool.name === name)) throw Error("tools — нет инструмента " + name)
     }
   }

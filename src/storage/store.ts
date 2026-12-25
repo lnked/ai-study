@@ -1,3 +1,4 @@
+import { isGrade } from "../learning/grade"
 import { key, type Attempt, type Attempts } from "../learning/rules"
 import type { Lesson } from "../../scripts/schema"
 
@@ -36,6 +37,9 @@ export function createStore(lessons: Lesson[], backend: () => Backend = () => wi
       if (data.version === 1) {
         if (slot === "last" && typeof data.value === "string") return data.value
         if (revision && isAttempt(data.value)) {
+          const { review } = data.value
+          // Older builds may keep the review when the learner edits the answer.
+          if (review?.answer !== data.value.answer || !isGrade(review.grade)) delete data.value.review
           attempts[slot] = data.value
           if (data.value.revision <= revision) return
         }

@@ -1,6 +1,8 @@
 import type { Lesson, Task } from "../../scripts/schema"
+import { maxAnswerLength, onlineGrading, type Grade } from "./grade"
 
 export type Attempt = {
+  review?: { answer: string; version: string; grade: Grade }
   revision: number
   signature?: string
   answer: string
@@ -39,13 +41,22 @@ export const key = (task: Task, alternative = false) => task.id + (alternative ?
 export const path = (lesson: Lesson, task?: Task) =>
   "#/lesson/" + lesson.id + (task ? "/task/" + task.id : "")
 
-export function assess(task: Task, attempts: Attempts) {
+export function assess(task: Task, attempts: Attempts, steps: Lesson["steps"] = []) {
   const primary = attempts[key(task)] ?? initial(task)
   const alternative = task.kind === "independent" && primary.revealed
   const assignment = task.kind === "independent" && alternative ? task.alternative : task
   const slot = key(task, alternative)
   const stored = attempts[slot] ?? initial(task, alternative)
-  const stale = stored.revision !== task.revision || stored.signature !== signature(task)
+  const ai = task.kind !== "choice" && onlineGrading()
+  const version = ai ? JSON.stringify([
+    task.revision,
+    task.starter,
+    assignment.instruction,
+    assignment.criteria.map(({ id, text }) => [id, text]),
+    alternative ? [] : steps.map((step) => step.text),
+  ]) : ""
+  const stale = stored.revision !== task.revision || stored.signature !== signature(task) ||
+    (ai && !!stored.review && stored.review.version !== version)
   const attempt = stale
     ? {
         ...initial(task, alternative),
@@ -55,12 +66,24 @@ export function assess(task: Task, attempts: Attempts) {
     : stored
   const missing = assignment.criteria.filter((c) => !attempt.marks.includes(c.id))
   const unchanged = task.kind === "rewrite" && task.starter.trim() === attempt.answer.trim()
+  const grade = ai && attempt.review?.answer === attempt.answer ? attempt.review.grade : undefined
+  const invalidAnswer = !attempt.answer.trim()
+    ? "Напишите ответ."
+    : unchanged
+      ? "Измените исходный запрос перед проверкой."
+      : ai && [...attempt.answer].length > maxAnswerLength
+        ? "Сократите ответ до " + maxAnswerLength + " символов."
+        : ""
   const valid =
     task.kind === "choice"
       ? attempt.answer === String(task.correct)
-      : !!attempt.answer.trim() && !unchanged && !missing.length
+      : !invalidAnswer && (ai ? grade?.passed === true : !missing.length)
   return {
     attempt,
+    ai,
+    version,
+    grade,
+    invalidAnswer,
     unchanged,
     slot,
     stale,
@@ -73,6 +96,7 @@ export function assess(task: Task, attempts: Attempts) {
 }
 
 export type Action =
+  | { type: "grade"; version: string; grade: Grade }
   | { type: "answer"; text: string }
   | { type: "toggle"; id: string }
   | { type: "sample"; index: number }
@@ -80,13 +104,20 @@ export type Action =
 
 export function change(attempt: Attempt, action: Action): Attempt {
   switch (action.type) {
+    case "grade":
+      return {
+        ...attempt,
+        review: { answer: attempt.answer, version: action.version, grade: action.grade },
+        marks: [],
+        checked: true,
+      }
     case "answer":
-      return { ...attempt, answer: action.text, marks: [], checked: false }
+      return { ...attempt, answer: action.text, review: undefined, marks: [], checked: false }
     case "toggle": {
       const marks = attempt.marks.includes(action.id)
         ? attempt.marks.filter((id) => id !== action.id)
         : [...attempt.marks, action.id]
-      return { ...attempt, marks, checked: false }
+      return { ...attempt, review: undefined, marks, checked: false }
     }
     case "sample":
       return { ...attempt, sample: action.index }
@@ -102,7 +133,7 @@ export function overview(lessons: Lesson[], attempts: Attempts, last: string) {
     const tasks = lesson.tasks.map((task) => ({
       task,
       href: path(lesson, task),
-      passed: assess(task, attempts).passed,
+      passed: assess(task, attempts, lesson.steps).passed,
     }))
     const total = tasks.filter((t) => t.passed).length
     return { lesson, number: index + 1, tasks, total, done: total === tasks.length, href: path(lesson) }

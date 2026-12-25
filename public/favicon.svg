@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>AI</title>
+  <rect width="32" height="32" rx="10" fill="#fa5928"/>
+  <path fill="#fff" fill-rule="evenodd" d="M4 24 9.5 8H14.5L20 24H15.9L14.9 20.6H9.1L8.1 24ZM10 17.5H14L12 11ZM22 8H26V24H22Z"/>
+</svg>
